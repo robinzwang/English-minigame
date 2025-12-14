@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>学英语小游戏 · 进阶 MVP</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f4f5fb;
+      color: #222;
+    }
+
+    header {
+      background: #4b6bfb;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    header span {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    main {
+      display: flex;
+      gap: 16px;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: calc(100vh - 80px);
+      overflow: hidden;
+    }
+
+    .content {
+      flex: 1;
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 16px 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+      box-sizing: border-box;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h2 {
+      font-size: 16px;
+      margin: 0 0 8px;
+    }
+
+    .section-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin: 4px 0;
+    }
+
+    select, button, textarea, input[type="text"] {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #d0d4e4;
+      outline: none;
+      background: #fff;
+    }
+
+    select:focus {
+      border-color: #4b6bfb;
+      box-shadow: 0 0 0 2px rgba(75,107,251,0.15);
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 6px 14px;
+      cursor: pointer;
+      background: #4b6bfb;
+      color: #fff;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    button.secondary {
+      background: #e4e7f5;
+      color: #333;
+    }
+
+    button.ghost {
+      background: transparent;
+      color: #4b6bfb;
+      padding: 4px 10px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #eef0ff;
+      color: #4b6bfb;
+      margin-left: 4px;
+    }
+
+    .small-text {
+      font-size: 12px;
+      color: #777;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #eef0ff;
+      color: #4b6bfb;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .flex-space {
+      flex: 1;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e0e3f0;
+      padding-bottom: 4px;
+    }
+
+    .tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      color: #555;
+    }
+
+    .tab.active {
+      background: #4b6bfb;
+      color: #fff;
+    }
+
+    .mode {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+    }
+
+    .mode.active {
+      display: flex;
+    }
+
+    .sentence-box {
+      padding: 10px;
+      border-radius: 8px;
+      background: #f7f8ff;
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .sentence-en {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .sentence-zh {
+      font-size: 13px;
+      color: #555;
+    }
+
+    .status {
+      font-size: 12px;
+      color: #555;
+      margin-top: 4px;
+    }
+
+    .dictation-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #d0d4e4;
+      min-height: 60px;
+      resize: vertical;
+    }
+
+    .result-box {
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .result-label {
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .result-correct {
+      color: #0a8a2a;
+    }
+
+    .result-expected {
+      margin-top: 4px;
+      color: #333;
+    }
+
+    .highlight-wrong {
+      background: #ffe3e3;
+    }
+
+    .footer-note {
+      font-size: 11px;
+      color: #888;
+      margin-top: 6px;
+    }
+
+    .topic-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f0f2ff;
+      color: #333;
+      font-size: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      margin: 2px;
+      white-space: nowrap;
+    }
+
+    .topic-pill.active {
+      background: #4b6bfb;
+      color: #fff;
+      border-color: #4b6bfb;
+    }
+
+    .sidebar-block {
+      border-radius: 8px;
+      border: 1px solid #e0e3f0;
+      padding: 8px;
+      box-sizing: border-box;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .word-bank-list {
+      max-height: 160px;
+      overflow-y: auto;
+      border-radius: 6px;
+      border: 1px solid #e0e3f0;
+      padding: 4px;
+      box-sizing: border-box;
+      font-size: 13px;
+    }
+
+    .word-bank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .word-bank-item:nth-child(odd) {
+      background: #f7f8ff;
+    }
+
+    .word-bank-word {
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .word-bank-meta {
+      font-size: 11px;
+      color: #777;
+    }
+
+    .word-bank-remove {
+      border: none;
+      background: transparent;
+      color: #999;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 6px;
+    }
+
+    .word-bank-empty {
+      font-size: 12px;
+      color: #999;
+      padding: 4px;
+    }
+
+    .word-token {
+      cursor: pointer;
+      padding: 0 1px;
+      border-radius: 3px;
+      transition: background 0.1s;
+    }
+
+    .word-token:hover {
+      background: #e0e5ff;
+    }
+
+    .word-marked {
+      background: #ffdcdc;
+    }
+
+    .rating-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      border-top: 1px dashed #e0e3f0;
+      padding-top: 6px;
+    }
+
+    .rating-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: none;
+      background: #f0f2ff;
+      color: #333;
+      cursor: pointer;
+    }
+
+    .rating-btn:hover {
+      background: #4b6bfb;
+      color: #fff;
+    }
+
+    .rating-status {
+      font-size: 11px;
+      color: #666;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>学英语小游戏 · 进阶 MVP</h1>
+    <span>先听 → 再跟读 → 再听写 · 带生词表和难度反馈</span>
+  </div>
+  <div class="small-text" id="voiceStatus">语音合成初始化中...</div>
+</header>
+
+<main>
+  <!-- 左侧：难度 + 题材 + 生词表 -->
+  <aside class="sidebar">
+    <div class="sidebar-block">
+      <div class="section-title">
+        步骤 1：选择难度
+      </div>
+      <select id="difficultySelect">
+        <option value="A2">A2 · 入门</option>
+        <option value="B1" selected>B1 · 中级</option>
+        <option value="B2">B2 · 中高级</option>
+      </select>
+
+      <div class="section-title" style="margin-top:8px;">
+        步骤 2：选择题材
+      </div>
+      <div id="topicContainer"></div>
+
+      <div class="row" style="margin-top:6px;">
+        <button class="secondary" id="btnRandomTopic">🎲 随机题材</button>
+        <div class="flex-space"></div>
+        <button id="btnGenerateUnit">✨ 生成语料</button>
+      </div>
+    </div>
+
+    <div class="sidebar-block sidebar-scroll">
+      <div class="section-title">
+        当前语料信息
+      </div>
+      <div id="currentUnitInfo" class="small-text">
+        尚未生成语料，请先选择难度和题材后点击「生成语料」。
+      </div>
+
+      <div class="section-title" style="margin-top:8px;">
+        生词表 <span class="pill" id="wordBankCount">0</span>
+      </div>
+      <div class="word-bank-list" id="wordBankList"></div>
+
+      <div class="footer-note">
+        📌 在英文句子中点击单词即可加入或移出生词表。生词会保存在当前浏览器中。
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右侧：学习区 -->
+  <section class="content">
+    <div class="row">
+      <h2 id="modeTitle">请先生成一段语料</h2>
+      <span id="modeLevel" class="badge" style="display:none;"></span>
+      <span id="modeTopic" class="badge" style="display:none;"></span>
+      <div class="flex-space"></div>
+    </div>
+
+    <div class="small-text" id="unitSummary"></div>
+
+    <div class="tabs">
+      <button class="tab active" data-mode="listen">听（Listen）</button>
+      <button class="tab" data-mode="shadow">跟读（Shadow）</button>
+      <button class="tab" data-mode="dictation">听写（Dictation）</button>
+    </div>
+
+    <!-- Listen 模式 -->
+    <div class="mode active" id="mode-listen">
+      <div class="row">
+        <button id="btnPlayAll">▶ 整段播放</button>
+        <button class="secondary" id="btnPlaySentence">▶ 当前句</button>
+        <button class="secondary" id="btnPauseListen">⏸ 暂停</button>
+        <button class="ghost" id="btnPrevSentenceListen">◀ 上一句</button>
+        <button class="ghost" id="btnNextSentenceListen">下一句 ▶</button>
+        <div class="flex-space"></div>
+        <button class="ghost" id="btnToggleZhListen">显示中文翻译</button>
+      </div>
+
+      <div class="sentence-box" id="listenSentenceBox">
+        <div class="sentence-en" id="listenEn"></div>
+        <div class="sentence-zh" id="listenZh"></div>
+      </div>
+
+      <div class="status" id="listenStatus">请先生成一段语料。</div>
+    </div>
+
+    <!-- Shadow 模式 -->
+    <div class="mode" id="mode-shadow">
+      <div class="row">
+        <button id="btnShadowPlay">▶ 当前句</button>
+        <button class="secondary" id="btnShadowPlayAll">▶ 全文影子跟读</button>
+        <button class="secondary" id="btnPauseShadow">⏸ 暂停</button>
+        <button class="ghost" id="btnPrevSentenceShadow">◀ 上一句</button>
+        <button class="ghost" id="btnNextSentenceShadow">下一句 ▶</button>
+        <div class="flex-space"></div>
+        <span class="small-text">建议：先听 1~2 遍，再闭眼跟读 / 影子跟读</span>
+      </div>
+
+      <div class="sentence-box">
+        <div class="sentence-en" id="shadowEn"></div>
+        <div class="sentence-zh" id="shadowZh"></div>
+      </div>
+
+      <div class="status" id="shadowStatus">
+        录音/自动评分属于进阶功能，这个 MVP 先专注于「听 + 跟读」，你可以自己录音对比。
+      </div>
+    </div>
+
+    <!-- Dictation 模式 -->
+    <div class="mode" id="mode-dictation">
+      <div class="row">
+        <button id="btnDictationPlay">▶ 播放当前句</button>
+        <button class="ghost" id="btnPrevSentenceDictation">◀ 上一句</button>
+        <button class="ghost" id="btnNextSentenceDictation">下一句 ▶</button>
+        <div class="flex-space"></div>
+        <span class="small-text">听完再敲出来，不要偷看 😄</span>
+      </div>
+
+      <div class="sentence-box">
+        <div class="small-text">当前句索引：</div>
+        <div class="sentence-en" id="dictationIndexText"></div>
+      </div>
+
+      <textarea class="dictation-input" id="dictationInput" placeholder="在这里输入你听到的英文句子"></textarea>
+
+      <div class="row" style="margin-top: 8px;">
+        <button id="btnCheckDictation">检查结果</button>
+        <button class="secondary" id="btnShowAnswer">直接看答案</button>
+      </div>
+
+      <div class="result-box" id="dictationResult"></div>
+
+      <div class="footer-note">
+        小技巧：先追求「完整写出」，再逐步追求拼写/标点的准确。
+      </div>
+    </div>
+
+    <!-- 难度反馈 -->
+    <div class="rating-bar">
+      <span class="small-text">本段语料难度感觉：</span>
+      <button class="rating-btn" data-score="-2">太简单</button>
+      <button class="rating-btn" data-score="-1">简单</button>
+      <button class="rating-btn" data-score="0">正好</button>
+      <button class="rating-btn" data-score="1">难</button>
+      <button class="rating-btn" data-score="2">太难</button>
+      <div class="flex-space"></div>
+      <span class="rating-status" id="ratingStatus"></span>
+    </div>
+
+    <div class="footer-note" id="ratingSummaryNote"></div>
+  </section>
+</main>
+
+<script>
+  // =========================
+  // 1. 题材定义
+  // =========================
+  const topics = [
+    { id: "work",   label: "职场" },
+    { id: "daily",  label: "日常生活" },
+    { id: "outdoor",label: "户外" },
+    { id: "finance",label: "财经" },
+    { id: "history",label: "历史" },
+    { id: "movie",  label: "电影" }
+  ];
+
+  // =========================
+  // 2. 语料库（按难度+题材）
+  // =========================
+  const corpusLibrary = {
+    A2: {
+      daily: [
+        {
+          title: "A2 · 日常生活 · 我的普通一天",
+          description: "用简单句描述从起床到睡觉的一天。",
+          sentences: [
+            { en: "I usually wake up at seven o'clock in the morning.", zh: "我通常早上七点起床。" },
+            { en: "I turn off my alarm and stay in bed for a few minutes.", zh: "我关掉闹钟，在床上再躺几分钟。" },
+            { en: "Then I get up, open the window, and take a deep breath.", zh: "然后我起床，打开窗户，深呼吸一下。" },
+            { en: "I wash my face, brush my teeth, and comb my hair.", zh: "我洗脸、刷牙、梳头。" },
+            { en: "For breakfast, I usually eat some bread and eggs, and drink a cup of tea.", zh: "早餐我一般吃面包和鸡蛋，再喝一杯茶。" },
+            { en: "After breakfast, I check my phone and read a few messages.", zh: "早餐之后，我看手机，读几条信息。" },
+            { en: "Then I leave home and go to work by bus.", zh: "然后我离开家，坐公交去上班。" },
+            { en: "At work, I answer emails and talk to my colleagues.", zh: "在公司，我回邮件并和同事聊天。" },
+            { en: "I have lunch at around twelve thirty.", zh: "我大约十二点半吃午饭。" },
+            { en: "In the afternoon, I finish my tasks and write a to-do list for the next day.", zh: "下午，我完成工作任务，并写好第二天的待办事项。" },
+            { en: "After work, I go home, cook dinner, and watch a little TV.", zh: "下班后，我回家做晚饭，再看一会儿电视。" },
+            { en: "Before I go to bed, I read a few pages of a book or listen to some music.", zh: "睡前，我会读几页书或听一会儿音乐。" }
+          ]
+        }
+      ],
+      outdoor: [
+        {
+          title: "A2 · 户外 · 公园散步",
+          description: "用简单句描述在公园散步的一次经历。",
+          sentences: [
+            { en: "On Sunday morning, I like to go for a walk in the park.", zh: "星期天早上，我喜欢去公园散步。" },
+            { en: "The park is not very big, but it is quiet and clean.", zh: "公园不算大，但很安静也很干净。" },
+            { en: "There are many green trees and colorful flowers.", zh: "公园里有很多绿树和五颜六色的花。" },
+            { en: "I often see children playing and people walking their dogs.", zh: "我经常看到孩子在玩耍，还有人遛狗。" },
+            { en: "Sometimes, I sit on a bench and watch people pass by.", zh: "有时候我会坐在长椅上，看着人来人往。" },
+            { en: "I listen to the birds singing and feel the fresh air.", zh: "我听着鸟叫，感受新鲜的空气。" },
+            { en: "If the weather is warm, I buy an ice cream from a small shop.", zh: "如果天气暖和，我会在小卖部买个冰淇淋。" },
+            { en: "I usually stay in the park for about one hour.", zh: "我一般在公园待大约一个小时。" },
+            { en: "After that, I walk home slowly and feel relaxed.", zh: "然后我慢慢走回家，感觉很放松。" }
+          ]
+        }
+      ],
+      movie: [
+        {
+          title: "A2 · 电影 · 看一部轻松的电影",
+          description: "描述在家看一部轻松电影的过程和感受。",
+          sentences: [
+            { en: "On Friday night, I like to watch a movie at home.", zh: "星期五晚上，我喜欢在家看电影。" },
+            { en: "I change into comfortable clothes and sit on the sofa.", zh: "我换上舒服的衣服，坐在沙发上。" },
+            { en: "I choose a light and funny movie, not a scary one.", zh: "我会选一部轻松搞笑的电影，而不是恐怖片。" },
+            { en: "Sometimes I make some popcorn or prepare a small snack.", zh: "有时候我会做点爆米花或准备小零食。" },
+            { en: "I turn off the lights to make the room feel like a cinema.", zh: "我关掉灯，让房间像电影院一样。" },
+            { en: "While I watch the movie, I try to listen carefully to the English.", zh: "看电影的时候，我会尽量认真听电影里的英语。" },
+            { en: "If I don't understand a sentence, I don't stop the movie.", zh: "如果有一句听不懂，我不会停下来。" },
+            { en: "I just keep watching and try to guess the meaning.", zh: "我会继续看，试着猜意思。" },
+            { en: "After the movie, I feel relaxed and happy.", zh: "看完电影后，我感觉很放松也很开心。" }
+          ]
+        }
+      ],
+      work: [
+        {
+          title: "A2 · 职场 · 我的工作日",
+          description: "用简单句介绍自己的日常工作。",
+          sentences: [
+            { en: "I work in a small office in the city.", zh: "我在城里的一家小办公室工作。" },
+            { en: "My job is not very difficult, but I need to be careful.", zh: "我的工作不算很难，但需要仔细。" },
+            { en: "Every morning, I turn on my computer and check my emails.", zh: "每天早上，我打开电脑，查看邮件。" },
+            { en: "Sometimes, I answer phone calls from customers.", zh: "有时候，我接听客户打来的电话。" },
+            { en: "I talk to my colleagues and ask them for help.", zh: "我会和同事聊天，也会向他们求助。" },
+            { en: "We often have a short meeting before lunch.", zh: "我们经常在午饭前开一个小会。" },
+            { en: "In the afternoon, I finish my tasks and write a short report.", zh: "下午，我完成任务并写一份简单的报告。" },
+            { en: "I usually leave the office at six o'clock.", zh: "我一般六点下班离开办公室。" },
+            { en: "When I get home, I feel a little tired but also satisfied.", zh: "回到家时，我有点累，但也觉得很满足。" }
+          ]
+        }
+      ],
+      finance: [
+        {
+          title: "A2 · 财经 · 管理我的零用钱",
+          description: "用简单句描述如何管理自己的钱。",
+          sentences: [
+            { en: "Every month, I get a small amount of money from my job.", zh: "每个月，我从工作中得到一小笔收入。" },
+            { en: "I write down how much money I get in a notebook.", zh: "我会在本子上写下我得到多少钱。" },
+            { en: "I also write down how much money I spend every day.", zh: "我也会写下每天花了多少钱。" },
+            { en: "I try not to buy things that I don't really need.", zh: "我尽量不买自己并不真正需要的东西。" },
+            { en: "If I want to buy something expensive, I save money for a few months.", zh: "如果想买贵一点的东西，我会存几个月的钱。" },
+            { en: "I keep some money in a bank account for emergencies.", zh: "我会在银行账户里留一部分钱应急。" },
+            { en: "When I see my savings grow, I feel proud of myself.", zh: "看到存款变多，我会为自己感到自豪。" }
+          ]
+        }
+      ],
+      history: [
+        {
+          title: "A2 · 历史 · 参观博物馆的一天",
+          description: "用简单句描述参观历史博物馆的经历。",
+          sentences: [
+            { en: "Last weekend, I visited a history museum in my city.", zh: "上周末，我参观了我们城市的一家历史博物馆。" },
+            { en: "The museum building was old but very beautiful.", zh: "博物馆的建筑很老，但非常漂亮。" },
+            { en: "Inside, I saw many old photos and interesting objects.", zh: "在里面，我看到很多老照片和有趣的物品。" },
+            { en: "There were old clothes, tools, and even a small train model.", zh: "有旧衣服、工具，还有一个小火车模型。" },
+            { en: "I read the short stories next to each object.", zh: "我阅读每件展品旁边的短故事说明。" },
+            { en: "They helped me understand how people lived many years ago.", zh: "这些说明帮助我了解很多年前人们的生活。" },
+            { en: "At the end, I bought a postcard from the museum shop.", zh: "最后，我在博物馆商店买了一张明信片。" }
+          ]
+        }
+      ]
+    },
+
+    B1: {
+      daily: [
+        {
+          title: "B1 · 日常生活 · 忙碌却普通的一天",
+          description: "用稍复杂句子描述一整天的节奏和感受。",
+          sentences: [
+            { en: "My typical weekday is quite busy, but it always follows a similar routine.", zh: "我平时的工作日很忙，但基本都有相似的节奏。" },
+            { en: "I wake up around seven thirty, and the first thing I do is check the weather on my phone.", zh: "我大约七点半起床，做的第一件事就是看手机上的天气。" },
+            { en: "If it's going to rain, I pack an umbrella in my bag before leaving home.", zh: "如果要下雨，我会在出门前把雨伞放进包里。" },
+            { en: "After a quick shower, I prepare a simple but healthy breakfast.", zh: "快速洗个澡之后，我会准备一份简单但健康的早餐。" },
+            { en: "While eating, I listen to a short English podcast to wake up my brain.", zh: "吃早饭时，我会听一小段英语播客，让大脑进入状态。" },
+            { en: "I usually arrive at the office just before nine, so I have a few minutes to settle in.", zh: "我通常在九点前刚好到公司，这样有几分钟可以安顿一下。" },
+            { en: "During the day, I switch between different tasks, such as replying to emails and joining online meetings.", zh: "白天，我在不同任务之间切换，比如回邮件和参加线上会议。" },
+            { en: "By the time I get home in the evening, I'm tired but still try to do something for myself.", zh: "等到晚上回到家，我虽然很累，但还是会尽量做点自己想做的事。" },
+            { en: "It might be cooking a new recipe, going for a short walk, or studying English for half an hour.", zh: "可能是做一个新菜、出去散一小会儿步，或者学习半小时英语。" },
+            { en: "Before going to bed, I write down three small things that went well that day.", zh: "睡前，我会写下当天发生的三件小好事。" },
+            { en: "This simple habit helps me stay positive, even on stressful days.", zh: "这个简单的习惯能让我在压力大的日子也保持积极心态。" }
+          ]
+        }
+      ],
+      work: [
+        {
+          title: "B1 · 职场 · 第一次主持团队会议",
+          description: "讲述第一次主持团队会议的紧张和收获。",
+          sentences: [
+            { en: "Last month, I had to host a team meeting for the first time.", zh: "上个月，我第一次需要主持团队会议。" },
+            { en: "Although I had attended many meetings before, leading one felt completely different.", zh: "虽然之前参加过很多会议，但自己主导感觉完全不一样。" },
+            { en: "I spent the evening before the meeting preparing a clear agenda.", zh: "开会前一天晚上，我花时间准备了一份清晰的议程。" },
+            { en: "I wrote down the main topics, the time for each part, and a few key questions to ask my colleagues.", zh: "我写下了主要议题、每个部分的时间，以及几个要问同事的关键问题。" },
+            { en: "On the day of the meeting, I was nervous, but I tried to speak slowly and clearly.", zh: "开会当天，我虽然很紧张，但尽量说得慢一点、清楚一点。" },
+            { en: "When someone gave a good idea, I repeated it in my own words to make sure everyone understood.", zh: "当有人提出好想法时，我会用自己的话再重复一遍，让大家都能听明白。" },
+            { en: "The meeting lasted about forty minutes, and we made several useful decisions.", zh: "会议持续了大约四十分钟，我们做出了几个有用的决定。" },
+            { en: "After it ended, my manager told me that I had done a good job.", zh: "结束后，经理对我说我做得不错。" },
+            { en: "I still need more practice, but now I feel more confident about speaking in front of the team.", zh: "我还需要更多练习，但现在在团队面前讲话时更有信心了。" }
+          ]
+        }
+      ],
+      outdoor: [
+        {
+          title: "B1 · 户外 · 城市里的短途徒步",
+          description: "描述在城市附近进行一次轻松徒步的经历。",
+          sentences: [
+            { en: "Last weekend, I joined a small hiking group to explore a hill near the city.", zh: "上个周末，我参加了一个小型徒步团，去探索城外的一座小山。" },
+            { en: "We met at the subway station early in the morning and took a bus together.", zh: "我们一大早在地铁站集合，然后一起坐公交过去。" },
+            { en: "The weather was cool and comfortable, which was perfect for walking.", zh: "天气凉爽舒适，非常适合走路。" },
+            { en: "At the beginning, the road was flat and easy, so we could chat while walking.", zh: "一开始路比较平缓，我们一边走一边聊天。" },
+            { en: "Later, the path became steeper, and we had to slow down and watch our steps.", zh: "后来路变得更陡，我们不得不放慢速度，小心脚下。" },
+            { en: "When we finally reached the top, the view of the city was amazing.", zh: "当我们终于爬到山顶时，俯瞰城市的景色非常棒。" },
+            { en: "We took photos, shared snacks, and rested for a while in the fresh air.", zh: "我们拍了照片，分享零食，在新鲜空气中休息了一会儿。" },
+            { en: "On the way back, I felt tired but satisfied, and I promised myself to go hiking more often.", zh: "下山路上，我虽然有点累，但很满足，也暗暗决定以后要多去徒步。" }
+          ]
+        }
+      ],
+      finance: [
+        {
+          title: "B1 · 财经 · 第一次认真做预算",
+          description: "讲述第一次做个人预算的过程和发现。",
+          sentences: [
+            { en: "A few months ago, I realized that I didn't really know where my money was going.", zh: "几个月前，我意识到自己其实不知道钱都花到哪里去了。" },
+            { en: "I decided to make a simple monthly budget to understand my spending habits.", zh: "于是我决定做一个简单的月度预算，了解自己的消费习惯。" },
+            { en: "First, I wrote down all my fixed costs, such as rent, transportation, and phone bills.", zh: "首先，我写下所有固定支出，比如房租、交通费和电话费。" },
+            { en: "Then I estimated how much I usually spent on food, coffee, and entertainment.", zh: "然后我估算自己在吃饭、咖啡和娱乐上一般花多少钱。" },
+            { en: "I was surprised to see how much I spent on small things like snacks and online shopping.", zh: "当我看到自己在零食和网上购物上的花费时，很惊讶。" },
+            { en: "After that, I set a limit for each category and started tracking my expenses every day.", zh: "之后，我给每一类支出设定了上限，并开始每天记录开销。" },
+            { en: "At the end of the first month, I managed to save a little more than before.", zh: "第一个月结束时，我比以前多存了一点钱。" },
+            { en: "The budget is not perfect, but it helps me feel more in control of my finances.", zh: "预算并不完美，但它让我对自己的财务更有掌控感。" }
+          ]
+        }
+      ],
+      history: [
+        {
+          title: "B1 · 历史 · 一本改变我看法的历史书",
+          description: "讲述读完一本历史书后，对过去有了新理解。",
+          sentences: [
+            { en: "Recently, I finished reading a history book about the city where I live.", zh: "最近，我读完了一本关于我所在城市历史的书。" },
+            { en: "Before reading it, I only knew a few basic facts from school.", zh: "在读之前，我只知道一些在学校学到的基本知识。" },
+            { en: "The book explained how the city changed from a small town into a modern place.", zh: "这本书讲解了这座城市如何从一个小镇变成现代化城市。" },
+            { en: "It also told many stories about ordinary people who lived here in the past.", zh: "它还讲了很多以前住在这里的普通人的故事。" },
+            { en: "Some of them started businesses, while others worked in factories or on farms.", zh: "有些人创业，有些人在工厂或农场工作。" },
+            { en: "Reading these stories made history feel close and alive, not just dates and numbers.", zh: "读完这些故事，历史不再只是日期和数字，而是变得鲜活而贴近。" },
+            { en: "Now, when I walk down the streets, I often imagine what they looked like fifty years ago.", zh: "现在我走在街上，经常会想象五十年前这里是什么样子。" }
+          ]
+        }
+      ],
+      movie: [
+        {
+          title: "B1 · 电影 · 用电影学习英语",
+          description: "讲述用英语电影练听力和口语的习惯。",
+          sentences: [
+            { en: "Watching movies in English has become one of my favorite ways to learn the language.", zh: "看英文电影已经成了我最喜欢的学习方式之一。" },
+            { en: "I usually choose movies that are not too fast and have clear pronunciation.", zh: "我一般选择语速不太快、发音清晰的电影。" },
+            { en: "First, I watch the movie with subtitles in my own language to understand the story.", zh: "刚开始时，我会带着中文字幕看一遍，先弄懂剧情。" },
+            { en: "Then I watch it again with English subtitles and focus on useful phrases.", zh: "然后再带英文字幕看一遍，专注听一些有用的表达。" },
+            { en: "Sometimes, I pause the movie and repeat a sentence out loud to practice pronunciation.", zh: "有时我会暂停电影，大声重复一句台词练发音。" },
+            { en: "I also write down short expressions that sound natural and easy to remember.", zh: "我也会记下一些听起来很自然又容易记的短句。" },
+            { en: "Over time, I notice that I can understand more without reading the subtitles.", zh: "久而久之，我发现自己不看字幕也能听懂更多内容。" }
+          ]
+        }
+      ]
+    },
+
+    B2: {
+      work: [
+        {
+          title: "B2 · 职场 · 处理一次棘手的客户问题",
+          description: "描述一次具有挑战性的客户沟通经历。",
+          sentences: [
+            { en: "A few weeks ago, I had to deal with a rather difficult customer at work.", zh: "几周前，我在工作中遇到了一位相当棘手的客户。" },
+            { en: "He was upset because his order had been delayed for almost two weeks.", zh: "他很生气，因为他的订单被延迟了将近两周。" },
+            { en: "When he called, his voice was loud and impatient, and he demanded a clear explanation.", zh: "打电话时，他声音很大也很不耐烦，坚持要一个清楚的解释。" },
+            { en: "Instead of interrupting him, I let him finish and tried to show that I understood his frustration.", zh: "我没有打断他，而是让他把话说完，并表示理解他的沮丧。" },
+            { en: "Then I calmly went through the order history and found out what had gone wrong.", zh: "然后我冷静地查看订单记录，找出问题出在哪里。" },
+            { en: "It turned out that there had been a mistake in our warehouse system.", zh: "结果发现是仓库系统出了错误。" },
+            { en: "I apologized sincerely, offered a small discount, and arranged express shipping.", zh: "我真诚地道歉，提供了小额折扣，并安排了加急配送。" },
+            { en: "By the end of the call, the customer sounded much calmer and even thanked me for my help.", zh: "到电话结束时，这位客户语气平静了许多，还向我表示感谢。" },
+            { en: "The experience reminded me that listening patiently is often the first step to solving a problem.", zh: "这次经历让我意识到，耐心倾听往往是解决问题的第一步。" }
+          ]
+        }
+      ],
+      daily: [
+        {
+          title: "B2 · 日常生活 · 在快节奏城市中寻找平衡",
+          description: "讨论现代城市生活节奏与个人平衡。",
+          sentences: [
+            { en: "Living in a fast-paced city can be exciting, but it also easily becomes exhausting.", zh: "生活在节奏很快的城市里既很刺激，也很容易让人疲惫。" },
+            { en: "Every day seems to be filled with endless notifications, deadlines, and social events.", zh: "每天似乎都充满了不断的通知、截止日期和各种社交活动。" },
+            { en: "For a long time, I tried to do everything and never said no to any invitation.", zh: "很长一段时间里，我试图什么都去做，从不拒绝任何邀约。" },
+            { en: "Eventually, I realized that my energy was limited and that I needed to slow down.", zh: "最终我意识到自己的精力有限，需要适当放慢节奏。" },
+            { en: "Now, I plan my week more carefully and leave some evenings completely free.", zh: "现在，我会更仔细地规划每周行程，并留出几个完全空闲的晚上。" },
+            { en: "I use that time to cook, read, or simply sit in silence without checking my phone.", zh: "这些时间，我会用来做饭、看书，或者什么都不做，只是安静地坐着，不看手机。" },
+            { en: "This new habit hasn't solved all my problems, but it helps me feel more balanced.", zh: "这种新习惯并没有解决所有问题，但让我感觉更加平衡。" }
+          ]
+        }
+      ],
+      outdoor: [
+        {
+          title: "B2 · 户外 · 一次改变心情的短途旅行",
+          description: "讲述一次临时决定的短途旅行如何改变心情。",
+          sentences: [
+            { en: "After a particularly stressful week at work, I decided to take a spontaneous day trip.", zh: "在经历了特别紧张的一周工作之后，我决定来一场说走就走的一日游。" },
+            { en: "I didn't plan much; I just chose a small town by the river and booked the earliest train.", zh: "我几乎没做什么计划，只是选了一个河边小镇，订了最早的一班火车。" },
+            { en: "When I arrived, the town was quiet, and the streets were almost empty.", zh: "到达时，小镇很安静，街上几乎没有人。" },
+            { en: "I walked along the river, watching the water move slowly and listening to the wind in the trees.", zh: "我沿着河边散步，看着河水慢慢流动，听着树间的风声。" },
+            { en: "At a small café, I ordered a simple lunch and spent an hour just looking out the window.", zh: "在一家小咖啡馆里，我点了份简单的午餐，花了一个小时只是望着窗外。" },
+            { en: "Without realizing it, my thoughts became clearer, and my shoulders felt lighter.", zh: "不知不觉中，我的思绪变得清晰，肩上的压力也轻了许多。" },
+            { en: "By the time I returned to the city in the evening, I was still tired but no longer overwhelmed.", zh: "傍晚回到城市时，我虽然仍然有些疲倦，但不再觉得被压力淹没。" }
+          ]
+        }
+      ],
+      finance: [
+        {
+          title: "B2 · 财经 · 学习投资的第一年",
+          description: "回顾第一次认真学习投资的一年。",
+          sentences: [
+            { en: "When I first started learning about investing, I felt completely lost.", zh: "刚开始学习投资时，我完全摸不着头脑。" },
+            { en: "There were so many new terms, from stocks and bonds to index funds and risk tolerance.", zh: "有太多新术语，从股票、债券到指数基金和风险承受能力。" },
+            { en: "Instead of rushing to buy anything, I decided to spend a few months just reading and taking notes.", zh: "我没有急着买任何产品，而是决定先用几个月时间阅读和做笔记。" },
+            { en: "I followed a few long-term investors who focused on patience rather than quick profits.", zh: "我关注了几位长期投资者，他们更重视耐心而不是短期暴利。" },
+            { en: "My first small investment didn't grow quickly, but it helped me practice staying calm.", zh: "我的第一笔小投资并没有迅速增长，但让我练习了如何保持冷静。" },
+            { en: "Whenever the market went down, I reminded myself of my long-term plan.", zh: "每当市场下跌时，我都会提醒自己有一个长期计划。" },
+            { en: "After a year, I hadn't become rich, but I had built a habit of saving and thinking carefully before spending.", zh: "一年过去，我当然没有一夜暴富，但养成了储蓄和谨慎消费的习惯。" }
+          ]
+        }
+      ],
+      history: [
+        {
+          title: "B2 · 历史 · 在古城老街上的思考",
+          description: "在一座古城老街漫步时对历史与当下的思考。",
+          sentences: [
+            { en: "Walking through the old streets of an ancient city can feel like stepping into another time.", zh: "走在一座古城的老街上，仿佛踏入了另一个时代。" },
+            { en: "The stone walls, wooden windows, and narrow alleys all seem to whisper stories from the past.", zh: "石墙、木窗和狭窄的巷子仿佛在低声讲述过去的故事。" },
+            { en: "As I walked, I tried to imagine how people once lived and worked in the same space.", zh: "我一边走，一边想象过去的人们如何在同一片空间生活和工作。" },
+            { en: "Some buildings had been carefully restored, while others were quietly falling apart.", zh: "有些建筑被精心修复，而另一些则在悄悄老去。" },
+            { en: "This contrast reminded me that history is not only something we protect, but also something we lose.", zh: "这种对比让我意识到，历史既是我们保护的东西，也是我们不断失去的东西。" },
+            { en: "By the time I left, I felt both nostalgic and grateful for the present moment.", zh: "离开时，我既有一丝怀旧，也对当下的生活心存感激。" }
+          ]
+        }
+      ],
+      movie: [
+        {
+          title: "B2 · 电影 · 一部让我反思自己的电影",
+          description: "讲述一部电影如何引发自我反思。",
+          sentences: [
+            { en: "Last year, I watched a film that stayed with me long after the credits ended.", zh: "去年，我看了一部电影，片尾字幕结束很久之后仍在我脑海中挥之不去。" },
+            { en: "The story was not full of action or special effects, but it showed ordinary people facing difficult choices.", zh: "故事里没有太多动作场面或特效，而是讲普通人在面对艰难选择时的样子。" },
+            { en: "One character, in particular, reminded me of myself a few years ago.", zh: "其中有一个角色特别像几年前的我。" },
+            { en: "He was always busy, always connected, but never really present in the moment.", zh: "他总是忙碌、总是在网上，却很少真正活在当下。" },
+            { en: "Watching his life slowly fall apart made me uncomfortable, but it also felt strangely familiar.", zh: "看着他的生活慢慢失控让我很不舒服，却又觉得莫名熟悉。" },
+            { en: "After the movie, I took a walk alone and asked myself some hard questions.", zh: "电影结束后，我一个人出去走了走，问了自己一些不太好回答的问题。" },
+            { en: "Since then, I have tried to be more honest about what truly matters to me.", zh: "从那以后，我开始更诚实地面对自己真正看重的东西。" }
+          ]
+        }
+      ]
+    }
+  };
+
+  // =========================
+  // 3. 全局状态
+  // =========================
+  let currentUnit = null;
+  let currentSentenceIndex = 0;
+  let currentMode = "listen";
+  let currentTopicId = null;
+  let voices = [];
+  let englishVoice = null;
+
+  let wordBank = {}; // 生词表
+  let showZhListen = false; // Listen 模式下是否显示中文
+
+  const difficultySelectEl = document.getElementById("difficultySelect");
+  const topicContainerEl = document.getElementById("topicContainer");
+  const btnRandomTopicEl = document.getElementById("btnRandomTopic");
+  const btnGenerateUnitEl = document.getElementById("btnGenerateUnit");
+  const currentUnitInfoEl = document.getElementById("currentUnitInfo");
+  const wordBankListEl = document.getElementById("wordBankList");
+  const wordBankCountEl = document.getElementById("wordBankCount");
+
+  const modeTitleEl = document.getElementById("modeTitle");
+  const modeLevelEl = document.getElementById("modeLevel");
+  const modeTopicEl = document.getElementById("modeTopic");
+  const unitSummaryEl = document.getElementById("unitSummary");
+  const voiceStatusEl = document.getElementById("voiceStatus");
+
+  // Listen
+  const listenSentenceBoxEl = document.getElementById("listenSentenceBox");
+  const listenEnEl = document.getElementById("listenEn");
+  const listenZhEl = document.getElementById("listenZh");
+  const listenStatusEl = document.getElementById("listenStatus");
+
+  // Shadow
+  const shadowEnEl = document.getElementById("shadowEn");
+  const shadowZhEl = document.getElementById("shadowZh");
+  const shadowStatusEl = document.getElementById("shadowStatus");
+
+  // Dictation
+  const dictationIndexTextEl = document.getElementById("dictationIndexText");
+  const dictationInputEl = document.getElementById("dictationInput");
+  const dictationResultEl = document.getElementById("dictationResult");
+
+  // Rating
+  const ratingStatusEl = document.getElementById("ratingStatus");
+  const ratingSummaryNoteEl = document.getElementById("ratingSummaryNote");
+
+  // =========================
+  // 4. 工具函数：本地存储
+  // =========================
+  function loadWordBank() {
+    try {
+      const raw = localStorage.getItem("wordBankV1");
+      wordBank = raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      wordBank = {};
+    }
+  }
+
+  function saveWordBank() {
+    localStorage.setItem("wordBankV1", JSON.stringify(wordBank));
+  }
+
+  function loadRatings() {
+    try {
+      const raw = localStorage.getItem("unitRatingsV1");
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveRatings(ratings) {
+    localStorage.setItem("unitRatingsV1", JSON.stringify(ratings));
+  }
+
+  function updateRatingSummaryNote() {
+    const ratings = loadRatings();
+    if (!ratings.length) {
+      ratingSummaryNoteEl.textContent = "难度反馈会被记录下来，未来可以用来做智能推荐。当前暂无历史记录。";
+      return;
+    }
+    const scoreToLabel = (s) => {
+      if (s <= -1.5) return "整体偏简单";
+      if (s < -0.5) return "略偏简单";
+      if (s <= 0.5) return "大致正好";
+      if (s < 1.5) return "略偏难";
+      return "整体偏难";
+    };
+    const avg = ratings.reduce((sum, r) => sum + r.score, 0) / ratings.length;
+    ratingSummaryNoteEl.textContent =
+      `历史共 ${ratings.length} 条难度反馈，平均感觉：${scoreToLabel(avg)}。`;
+  }
+
+  // =========================
+  // 5. 语音合成初始化 + 播放控制
+  // =========================
+  function initVoices() {
+    if (!("speechSynthesis" in window)) {
+      voiceStatusEl.textContent = "⚠ 当前浏览器不支持语音合成（speechSynthesis），建议使用 Chrome / Edge。";
+      return;
+    }
+    voices = window.speechSynthesis.getVoices() || [];
+    englishVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+    if (englishVoice) {
+      voiceStatusEl.textContent = "✅ 已找到英文语音：" + englishVoice.name;
+    } else {
+      voiceStatusEl.textContent = "⚠ 未找到英文语音，仍可播放，但发音可能不是英文。";
+    }
+  }
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.onvoiceschanged = initVoices;
+    initVoices();
+  }
+
+  function setPauseButtonsState(paused) {
+    const b1 = document.getElementById("btnPauseListen");
+    const b2 = document.getElementById("btnPauseShadow");
+    const text = paused ? "▶ 继续" : "⏸ 暂停";
+    if (b1) b1.textContent = text;
+    if (b2) b2.textContent = text;
+  }
+
+  function resetPauseButtons() {
+    setPauseButtonsState(false);
+  }
+
+  function togglePause() {
+    if (!("speechSynthesis" in window)) return;
+    const synth = window.speechSynthesis;
+    if (synth.paused) {
+      synth.resume();
+      setPauseButtonsState(false);
+    } else if (synth.speaking) {
+      synth.pause();
+      setPauseButtonsState(true);
+    }
+  }
+
+  function speakSentence(text, onend) {
+    if (!("speechSynthesis" in window)) {
+      alert("当前浏览器不支持 speechSynthesis，无法播放语音。");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    resetPauseButtons();
+    const utter = new SpeechSynthesisUtterance(text);
+    if (englishVoice) utter.voice = englishVoice;
+    utter.rate = 1;
+    utter.pitch = 1;
+    utter.onend = function () {
+      resetPauseButtons();
+      if (typeof onend === "function") onend();
+    };
+    window.speechSynthesis.speak(utter);
+  }
+
+  // =========================
+  // 6. 题材 UI 渲染
+  // =========================
+  function renderTopicButtons() {
+    topicContainerEl.innerHTML = "";
+    topics.forEach(topic => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "topic-pill";
+      btn.textContent = topic.label;
+      btn.dataset.topicId = topic.id;
+      btn.addEventListener("click", () => {
+        currentTopicId = topic.id;
+        document.querySelectorAll(".topic-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+      topicContainerEl.appendChild(btn);
+    });
+  }
+
+  function randomChooseTopic() {
+    const idx = Math.floor(Math.random() * topics.length);
+    const chosen = topics[idx];
+    currentTopicId = chosen.id;
+    document.querySelectorAll(".topic-pill").forEach(b => {
+      b.classList.toggle("active", b.dataset.topicId === chosen.id);
+    });
+  }
+
+  // =========================
+  // 7. 生成语料
+  // =========================
+  function generateUnit(level, topicId) {
+    const byLevel = corpusLibrary[level];
+    if (!byLevel) return null;
+    const pool = byLevel[topicId] || [];
+    if (!pool.length) return null;
+
+    const template = pool[Math.floor(Math.random() * pool.length)];
+    const unit = JSON.parse(JSON.stringify(template));
+    unit.id = "gen_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    unit.level = level;
+    unit.topic = topicId;
+    return unit;
+  }
+
+  function estimateWords(unit) {
+    if (!unit || !unit.sentences) return 0;
+    return unit.sentences.reduce((sum, s) => {
+      const words = s.en.split(/\s+/).filter(Boolean);
+      return sum + words.length;
+    }, 0);
+  }
+
+  function estimateDurationText(unit) {
+    const words = estimateWords(unit);
+    if (!words) return "";
+    const minutes = words / 130;
+    if (minutes < 0.75) return "约 1 分钟";
+    if (minutes < 1.5) return "约 1.5 分钟";
+    if (minutes < 2.5) return "约 2 分钟";
+    return "约 2–3 分钟";
+  }
+
+  function updateCurrentUnitInfo() {
+    if (!currentUnit) {
+      currentUnitInfoEl.textContent = "尚未生成语料，请先选择难度和题材后点击「生成语料」。";
+      modeTitleEl.textContent = "请先生成一段语料";
+      modeLevelEl.style.display = "none";
+      modeTopicEl.style.display = "none";
+      unitSummaryEl.textContent = "";
+      return;
+    }
+    const topicObj = topics.find(t => t.id === currentUnit.topic);
+    const topicLabel = topicObj ? topicObj.label : currentUnit.topic || "";
+    const wordCount = estimateWords(currentUnit);
+    const durationText = estimateDurationText(currentUnit);
+
+    currentUnitInfoEl.innerHTML = `
+      <div><strong>${currentUnit.title}</strong></div>
+      <div class="small-text">${currentUnit.description}</div>
+      <div class="small-text">
+        难度：${currentUnit.level} · 题材：${topicLabel} · 句子数：${currentUnit.sentences.length}
+        <br>大致长度：${wordCount} 词，${durationText}
+      </div>
+    `;
+
+    modeTitleEl.textContent = currentUnit.title;
+    modeLevelEl.textContent = currentUnit.level;
+    modeLevelEl.style.display = "inline-block";
+
+    modeTopicEl.textContent = topicLabel;
+    modeTopicEl.style.display = "inline-block";
+
+    unitSummaryEl.textContent = `本段语料大约 ${wordCount} 个单词，${durationText}，适合完整听几遍，再逐句跟读和听写。`;
+  }
+
+  // =========================
+  // 8. 生词表
+  // =========================
+  function toggleWordInBank(rawWord, exampleSentence) {
+    if (!rawWord) return;
+    const word = rawWord.toLowerCase();
+    if (!/^[a-z']+$/.test(word)) return;
+
+    if (wordBank[word]) {
+      delete wordBank[word];
+    } else {
+      wordBank[word] = {
+        word,
+        example: exampleSentence || "",
+        level: currentUnit ? currentUnit.level : "",
+        topic: currentUnit ? currentUnit.topic : "",
+        addedAt: Date.now()
+      };
+    }
+    saveWordBank();
+    renderWordBank();
+    updateAllModes();
+  }
+
+  function renderWordBank() {
+    const entries = Object.values(wordBank).sort((a, b) => b.addedAt - a.addedAt);
+    wordBankCountEl.textContent = entries.length;
+    if (!entries.length) {
+      wordBankListEl.innerHTML = `<div class="word-bank-empty">当前还没有生词。点击句子中的单词即可加入生词表。</div>`;
+      return;
+    }
+    wordBankListEl.innerHTML = "";
+    entries.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "word-bank-item";
+      const left = document.createElement("div");
+      left.innerHTML = `
+        <span class="word-bank-word">${item.word}</span>
+        <span class="word-bank-meta">${item.level || ""} ${item.topic || ""}</span>
+      `;
+      const btn = document.createElement("button");
+      btn.className = "word-bank-remove";
+      btn.textContent = "×";
+      btn.title = "移除生词";
+      btn.addEventListener("click", () => {
+        delete wordBank[item.word];
+        saveWordBank();
+        renderWordBank();
+        updateAllModes();
+      });
+      div.appendChild(left);
+      div.appendChild(btn);
+      wordBankListEl.appendChild(div);
+    });
+  }
+
+  function renderSentenceWithWordSpans(text, containerEl, fullSentence) {
+    containerEl.innerHTML = "";
+    const tokens = text.split(/(\s+)/);
+    tokens.forEach(tok => {
+      if (tok.trim() === "") {
+        containerEl.appendChild(document.createTextNode(tok));
+      } else {
+        const cleaned = tok.replace(/^[^a-zA-Z']+|[^a-zA-Z']+$/g, "");
+        const span = document.createElement("span");
+        span.textContent = tok;
+        span.className = "word-token";
+        const key = cleaned.toLowerCase();
+        if (key && wordBank[key]) {
+          span.classList.add("word-marked");
+        }
+        span.addEventListener("click", () => {
+          toggleWordInBank(cleaned, fullSentence);
+        });
+        containerEl.appendChild(span);
+      }
+    });
+  }
+
+  // =========================
+  // 9. Listen 模式
+  // =========================
+  function updateListenMode() {
+    if (!currentUnit) {
+      listenSentenceBoxEl.style.display = "none";
+      listenStatusEl.textContent = "请先生成一段语料。";
+      return;
+    }
+    listenSentenceBoxEl.style.display = "block";
+    const s = currentUnit.sentences[currentSentenceIndex];
+
+    // 始终显示英文，可点击单词收集生词
+    renderSentenceWithWordSpans(s.en, listenEnEl, s.en);
+
+    // 中文根据 showZhListen 控制
+    listenZhEl.textContent = showZhListen ? s.zh : "";
+
+    const btnToggle = document.getElementById("btnToggleZhListen");
+    if (btnToggle) {
+      btnToggle.textContent = showZhListen ? "隐藏中文翻译" : "显示中文翻译";
+    }
+
+    listenStatusEl.textContent =
+      `当前句子：${currentSentenceIndex + 1} / ${currentUnit.sentences.length}`;
+  }
+
+  function playCurrentSentence() {
+    if (!currentUnit) return;
+    const sentence = currentUnit.sentences[currentSentenceIndex];
+    speakSentence(sentence.en);
+  }
+
+  function playAllSentencesSequentially() {
+    if (!currentUnit) return;
+    let idx = 0;
+    function playNext() {
+      if (!currentUnit || idx >= currentUnit.sentences.length) return;
+      currentSentenceIndex = idx;
+      updateAllModes();
+      const sentence = currentUnit.sentences[idx];
+      idx++;
+      speakSentence(sentence.en, playNext);
+    }
+    playNext();
+  }
+
+  // =========================
+  // 10. Shadow 模式
+  // =========================
+  function updateShadowMode() {
+    if (!currentUnit) {
+      shadowEnEl.textContent = "";
+      shadowZhEl.textContent = "";
+      shadowStatusEl.textContent = "请先生成一段语料。";
+      return;
+    }
+    const s = currentUnit.sentences[currentSentenceIndex];
+    renderSentenceWithWordSpans(s.en, shadowEnEl, s.en);
+    shadowZhEl.textContent = s.zh;
+    shadowStatusEl.textContent =
+      `建议：先听 1~2 遍，再尝试跟读。当前句：${currentSentenceIndex + 1} / ${currentUnit.sentences.length}`;
+  }
+
+  function shadowPlayCurrent() {
+    if (!currentUnit) return;
+    const s = currentUnit.sentences[currentSentenceIndex];
+    speakSentence(s.en);
+  }
+
+  function shadowPlayAll() {
+    if (!currentUnit) return;
+    let idx = 0;
+    function playNext() {
+      if (!currentUnit || idx >= currentUnit.sentences.length) return;
+      currentSentenceIndex = idx;
+      updateAllModes();
+      const sentence = currentUnit.sentences[idx];
+      idx++;
+      speakSentence(sentence.en, () => {
+        setTimeout(playNext, 400);
+      });
+    }
+    playNext();
+  }
+
+  // =========================
+  // 11. Dictation 模式
+  // =========================
+  function normalizeText(str) {
+    return str
+      .toLowerCase()
+      .replace(/[^a-z0-9\s']/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function updateDictationMode() {
+    if (!currentUnit) {
+      dictationIndexTextEl.textContent = "尚未生成语料";
+      dictationInputEl.value = "";
+      dictationResultEl.innerHTML = "";
+      return;
+    }
+    dictationIndexTextEl.textContent =
+      `${currentSentenceIndex + 1} / ${currentUnit.sentences.length}`;
+    dictationInputEl.value = "";
+    dictationResultEl.innerHTML = "";
+  }
+
+  function checkDictation() {
+    if (!currentUnit) return;
+    const userInput = dictationInputEl.value;
+    const sentence = currentUnit.sentences[currentSentenceIndex];
+
+    const normalizedUser = normalizeText(userInput);
+    const normalizedCorrect = normalizeText(sentence.en);
+
+    if (!normalizedUser) {
+      dictationResultEl.innerHTML = "<span class='small-text'>你还没有输入内容哦～</span>";
+      return;
+    }
+
+    const userWords = normalizedUser.split(" ");
+    const correctWords = normalizedCorrect.split(" ");
+
+    let correctCount = 0;
+    const maxLen = Math.max(userWords.length, correctWords.length);
+    const highlightedWords = [];
+
+    for (let i = 0; i < maxLen; i++) {
+      const uw = userWords[i] || "";
+      const cw = correctWords[i] || "";
+      if (!uw && cw) {
+        highlightedWords.push(`<span class="highlight-wrong">[缺少: ${cw}]</span>`);
+      } else if (uw && !cw) {
+        highlightedWords.push(`<span class="highlight-wrong">${uw}</span>`);
+      } else if (uw === cw) {
+        highlightedWords.push(uw);
+        correctCount++;
+      } else {
+        highlightedWords.push(`<span class="highlight-wrong">${uw}</span>`);
+      }
+    }
+
+    const accuracy = Math.round((correctCount / Math.max(correctWords.length, 1)) * 100);
+
+    dictationResultEl.innerHTML = `
+      <div><span class="result-label">你的结果：</span><span>${highlightedWords.join(" ")}</span></div>
+      <div class="result-correct">粗略正确率：${accuracy}% （以单词匹配为准）</div>
+      <div class="result-expected"><span class="result-label">标准答案：</span>${sentence.en}</div>
+    `;
+  }
+
+  function showAnswer() {
+    if (!currentUnit) return;
+    const sentence = currentUnit.sentences[currentSentenceIndex];
+    dictationResultEl.innerHTML = `
+      <div class="result-expected"><span class="result-label">标准答案：</span>${sentence.en}</div>
+      <div class="small-text">建议：先自己试着写一遍，再看答案，效果更好。</div>
+    `;
+  }
+
+  function playDictationSentence() {
+    if (!currentUnit) return;
+    const sentence = currentUnit.sentences[currentSentenceIndex];
+    speakSentence(sentence.en);
+  }
+
+  // =========================
+  // 12. 模式切换 & 句子索引
+  // =========================
+  function updateAllModes() {
+    updateListenMode();
+    updateShadowMode();
+    updateDictationMode();
+  }
+
+  function changeSentence(delta) {
+    if (!currentUnit) return;
+    currentSentenceIndex += delta;
+    if (currentSentenceIndex < 0) currentSentenceIndex = 0;
+    if (currentSentenceIndex >= currentUnit.sentences.length) {
+      currentSentenceIndex = currentUnit.sentences.length - 1;
+    }
+    updateAllModes();
+  }
+
+  // =========================
+  // 13. 难度反馈
+  // =========================
+  const scoreLabelMap = {
+    "-2": "太简单",
+    "-1": "简单",
+    "0": "正好",
+    "1": "难",
+    "2": "太难"
+  };
+
+  function rateCurrentUnit(score) {
+    if (!currentUnit) {
+      alert("请先生成一段语料再进行难度反馈～");
+      return;
+    }
+    const ratings = loadRatings();
+    ratings.push({
+      unitId: currentUnit.id,
+      level: currentUnit.level,
+      topic: currentUnit.topic,
+      score,
+      ts: Date.now()
+    });
+    saveRatings(ratings);
+    ratingStatusEl.textContent = `已记录：本段对你来说是「${scoreLabelMap[String(score)]}」。`;
+    updateRatingSummaryNote();
+  }
+
+  // =========================
+  // 14. 事件绑定
+  // =========================
+  // Tabs
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      currentMode = tab.dataset.mode;
+      document.querySelectorAll(".mode").forEach(m => m.classList.remove("active"));
+      document.getElementById("mode-" + currentMode).classList.add("active");
+    });
+  });
+
+  // 生成语料
+  btnGenerateUnitEl.addEventListener("click", () => {
+    const level = difficultySelectEl.value;
+    if (!currentTopicId) {
+      alert("请先选择一个题材，或者点击「随机题材」。");
+      return;
+    }
+    const unit = generateUnit(level, currentTopicId);
+    if (!unit) {
+      alert("当前难度 + 题材组合暂时没有内置语料。你可以先换一个组合试试。");
+      return;
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      resetPauseButtons();
+    }
+    currentUnit = unit;
+    currentSentenceIndex = 0;
+    showZhListen = false; // 新语料默认不显示中文
+    ratingStatusEl.textContent = "";
+    updateCurrentUnitInfo();
+    updateAllModes();
+  });
+
+  // 随机题材
+  btnRandomTopicEl.addEventListener("click", () => {
+    randomChooseTopic();
+  });
+
+  // Listen buttons
+  document.getElementById("btnPlayAll").addEventListener("click", playAllSentencesSequentially);
+  document.getElementById("btnPlaySentence").addEventListener("click", playCurrentSentence);
+  document.getElementById("btnPrevSentenceListen").addEventListener("click", () => changeSentence(-1));
+  document.getElementById("btnNextSentenceListen").addEventListener("click", () => changeSentence(1));
+  document.getElementById("btnPauseListen").addEventListener("click", togglePause);
+  document.getElementById("btnToggleZhListen").addEventListener("click", () => {
+    showZhListen = !showZhListen;
+    updateListenMode();
+  });
+
+  // Shadow buttons
+  document.getElementById("btnShadowPlay").addEventListener("click", shadowPlayCurrent);
+  document.getElementById("btnShadowPlayAll").addEventListener("click", shadowPlayAll);
+  document.getElementById("btnPrevSentenceShadow").addEventListener("click", () => changeSentence(-1));
+  document.getElementById("btnNextSentenceShadow").addEventListener("click", () => changeSentence(1));
+  document.getElementById("btnPauseShadow").addEventListener("click", togglePause);
+
+  // Dictation buttons
+  document.getElementById("btnDictationPlay").addEventListener("click", playDictationSentence);
+  document.getElementById("btnPrevSentenceDictation").addEventListener("click", () => changeSentence(-1));
+  document.getElementById("btnNextSentenceDictation").addEventListener("click", () => changeSentence(1));
+  document.getElementById("btnCheckDictation").addEventListener("click", checkDictation);
+  document.getElementById("btnShowAnswer").addEventListener("click", showAnswer);
+
+  // Rating buttons
+  document.querySelectorAll(".rating-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const score = parseInt(btn.dataset.score, 10);
+      rateCurrentUnit(score);
+    });
+  });
+
+  // =========================
+  // 15. 初始化
+  // =========================
+  renderTopicButtons();
+  loadWordBank();
+  renderWordBank();
+  updateRatingSummaryNote();
+</script>
+</body>
+</html>
